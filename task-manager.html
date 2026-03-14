@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>업무 단계별 관리</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #22263a;
+      --border: #2e3250;
+      --accent: #6366f1;
+      --accent-dim: #4f52c9;
+      --text: #e2e4f0;
+      --text-muted: #7b80a0;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --warn: #f59e0b;
+      --info: #3b82f6;
+      --radius: 10px;
+      --shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .logo-icon {
+      width: 28px; height: 28px;
+      background: var(--accent);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .stats-chip {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 5px 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .stats-chip span { color: var(--text); font-weight: 600; }
+
+    /* Main layout */
+    main {
+      flex: 1;
+      padding: 24px;
+      overflow-x: auto;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 7px 12px;
+      width: 220px;
+    }
+    .search-box input {
+      background: none;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-size: 13px;
+      width: 100%;
+    }
+    .search-box input::placeholder { color: var(--text-muted); }
+    .search-icon { color: var(--text-muted); font-size: 14px; }
+
+    .filter-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 7px 14px;
+      color: var(--text-muted);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .filter-btn:hover, .filter-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-add {
+      background: var(--accent);
+      border: none;
+      border-radius: var(--radius);
+      padding: 8px 16px;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background .15s;
+    }
+    .btn-add:hover { background: var(--accent-dim); }
+
+    /* Kanban board */
+    .board {
+      display: flex;
+      gap: 16px;
+      min-height: calc(100vh - 200px);
+      align-items: flex-start;
+    }
+
+    .column {
+      flex: 0 0 280px;
+      background: var(--surface);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100vh - 180px);
+    }
+
+    .column-header {
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+    }
+    .col-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .column[data-col="todo"] .col-dot { background: var(--text-muted); }
+    .column[data-col="inprogress"] .col-dot { background: var(--info); }
+    .column[data-col="review"] .col-dot { background: var(--warn); }
+    .column[data-col="done"] .col-dot { background: var(--success); }
+
+    .col-title {
+      font-weight: 700;
+      font-size: 14px;
+      flex: 1;
+    }
+    .col-count {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2px 9px;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .col-add {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 18px;
+      line-height: 1;
+      padding: 2px 4px;
+      border-radius: 6px;
+      transition: all .15s;
+    }
+    .col-add:hover { background: var(--surface2); color: var(--accent); }
+
+    .card-list {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+      flex: 1;
+      min-height: 80px;
+    }
+
+    .card-list.drag-over {
+      background: rgba(99, 102, 241, 0.06);
+      border-radius: 8px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      cursor: grab;
+      transition: box-shadow .15s, transform .15s, border-color .15s;
+      user-select: none;
+      position: relative;
+    }
+    .card:active { cursor: grabbing; }
+    .card:hover {
+      border-color: #3e4470;
+      box-shadow: var(--shadow);
+      transform: translateY(-1px);
+    }
+    .card.dragging {
+      opacity: 0.5;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+    }
+    .card.hidden { display: none; }
+
+    .card-tags {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .tag {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 5px;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
+    .tag-design { background: rgba(168,85,247,0.15); color: #c084fc; }
+    .tag-dev    { background: rgba(59,130,246,0.15); color: #60a5fa; }
+    .tag-plan   { background: rgba(16,185,129,0.15); color: #34d399; }
+    .tag-qa     { background: rgba(245,158,11,0.15); color: #fbbf24; }
+    .tag-ops    { background: rgba(239,68,68,0.15);  color: #f87171; }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.4;
+      margin-bottom: 6px;
+    }
+    .card-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .card-priority {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 5px;
+    }
+    .p-high   { background: rgba(239,68,68,.15);   color: #f87171; }
+    .p-medium { background: rgba(245,158,11,.15);  color: #fbbf24; }
+    .p-low    { background: rgba(34,197,94,.15);   color: #4ade80; }
+
+    .card-due {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .card-due.overdue { color: var(--danger); }
+
+    .card-actions {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      display: none;
+      gap: 4px;
+    }
+    .card:hover .card-actions { display: flex; }
+    .card-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      width: 24px; height: 24px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      font-size: 12px;
+      color: var(--text-muted);
+      transition: all .15s;
+    }
+    .card-btn:hover { color: var(--text); border-color: #3e4470; }
+    .card-btn.del:hover { color: var(--danger); border-color: var(--danger); }
+
+    /* Empty state */
+    .empty-col {
+      padding: 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+    .empty-col .empty-icon { font-size: 28px; margin-bottom: 6px; }
+
+    /* Modal */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.65);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s;
+    }
+    .overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      width: 480px;
+      max-width: 95vw;
+      box-shadow: var(--shadow);
+      transform: translateY(16px);
+      transition: transform .2s;
+    }
+    .overlay.open .modal { transform: translateY(0); }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+    .modal-title { font-size: 18px; font-weight: 700; }
+    .modal-close {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      width: 32px; height: 32px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+      color: var(--text-muted);
+      transition: all .15s;
+    }
+    .modal-close:hover { color: var(--text); }
+
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .form-row { display: flex; gap: 12px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .form-label { font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px; }
+
+    .form-input, .form-select, .form-textarea {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 9px 12px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color .15s;
+      font-family: inherit;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--accent);
+    }
+    .form-textarea { min-height: 80px; resize: vertical; }
+    .form-select option { background: var(--surface2); }
+
+    .tag-select {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tag-opt {
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all .15s;
+      opacity: 0.6;
+    }
+    .tag-opt.selected { opacity: 1; border-color: currentColor; }
+
+    .modal-footer {
+      margin-top: 22px;
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+    .btn-cancel {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 9px 18px;
+      color: var(--text-muted);
+      font-size: 14px;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .btn-cancel:hover { color: var(--text); }
+    .btn-submit {
+      background: var(--accent);
+      border: none;
+      border-radius: var(--radius);
+      padding: 9px 22px;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s;
+    }
+    .btn-submit:hover { background: var(--accent-dim); }
+
+    /* Progress bar in column header */
+    .col-progress {
+      height: 3px;
+      background: var(--surface2);
+      border-radius: 2px;
+      margin: 8px 16px 0;
+    }
+    .col-progress-fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width .4s;
+    }
+    .column[data-col="todo"]       .col-progress-fill { background: var(--text-muted); }
+    .column[data-col="inprogress"] .col-progress-fill { background: var(--info); }
+    .column[data-col="review"]     .col-progress-fill { background: var(--warn); }
+    .column[data-col="done"]       .col-progress-fill { background: var(--success); }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">📋</div>
+    업무 단계별 관리
+  </div>
+  <div class="header-actions">
+    <div class="stats-chip">전체 <span id="totalCount">0</span>건</div>
+    <div class="stats-chip">완료 <span id="doneCount">0</span>건</div>
+  </div>
+</header>
+
+<main>
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="업무 검색..." />
+      </div>
+      <button class="filter-btn active" data-filter="all">전체</button>
+      <button class="filter-btn" data-filter="high">높음</button>
+      <button class="filter-btn" data-filter="medium">보통</button>
+      <button class="filter-btn" data-filter="low">낮음</button>
+    </div>
+    <button class="btn-add" onclick="openModal()">+ 새 업무 추가</button>
+  </div>
+
+  <div class="board" id="board">
+    <div class="column" data-col="todo">
+      <div class="column-header">
+        <div class="col-dot"></div>
+        <span class="col-title">할 일</span>
+        <span class="col-count" id="count-todo">0</span>
+        <button class="col-add" onclick="openModal('todo')" title="추가">+</button>
+      </div>
+      <div class="col-progress"><div class="col-progress-fill" id="prog-todo" style="width:0%"></div></div>
+      <div class="card-list" id="list-todo"></div>
+    </div>
+    <div class="column" data-col="inprogress">
+      <div class="column-header">
+        <div class="col-dot"></div>
+        <span class="col-title">진행 중</span>
+        <span class="col-count" id="count-inprogress">0</span>
+        <button class="col-add" onclick="openModal('inprogress')" title="추가">+</button>
+      </div>
+      <div class="col-progress"><div class="col-progress-fill" id="prog-inprogress" style="width:0%"></div></div>
+      <div class="card-list" id="list-inprogress"></div>
+    </div>
+    <div class="column" data-col="review">
+      <div class="column-header">
+        <div class="col-dot"></div>
+        <span class="col-title">검토 중</span>
+        <span class="col-count" id="count-review">0</span>
+        <button class="col-add" onclick="openModal('review')" title="추가">+</button>
+      </div>
+      <div class="col-progress"><div class="col-progress-fill" id="prog-review" style="width:0%"></div></div>
+      <div class="card-list" id="list-review"></div>
+    </div>
+    <div class="column" data-col="done">
+      <div class="column-header">
+        <div class="col-dot"></div>
+        <span class="col-title">완료</span>
+        <span class="col-count" id="count-done">0</span>
+        <button class="col-add" onclick="openModal('done')" title="추가">+</button>
+      </div>
+      <div class="col-progress"><div class="col-progress-fill" id="prog-done" style="width:100%"></div></div>
+      <div class="card-list" id="list-done"></div>
+    </div>
+  </div>
+</main>
+
+<!-- Modal -->
+<div class="overlay" id="overlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modalTitle">새 업무 추가</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">업무명 *</label>
+        <input class="form-input" id="fTitle" placeholder="업무 제목을 입력하세요" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">설명</label>
+        <textarea class="form-textarea" id="fDesc" placeholder="업무 설명 (선택)"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">단계</label>
+          <select class="form-select" id="fStage">
+            <option value="todo">할 일</option>
+            <option value="inprogress">진행 중</option>
+            <option value="review">검토 중</option>
+            <option value="done">완료</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">우선순위</label>
+          <select class="form-select" id="fPriority">
+            <option value="high">높음 🔴</option>
+            <option value="medium" selected>보통 🟡</option>
+            <option value="low">낮음 🟢</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">마감일</label>
+        <input class="form-input" id="fDue" type="date" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">카테고리</label>
+        <div class="tag-select" id="tagSelect">
+          <span class="tag-opt tag-design" data-tag="design" onclick="toggleTag(this)">디자인</span>
+          <span class="tag-opt tag-dev"    data-tag="dev"    onclick="toggleTag(this)">개발</span>
+          <span class="tag-opt tag-plan"   data-tag="plan"   onclick="toggleTag(this)">기획</span>
+          <span class="tag-opt tag-qa"     data-tag="qa"     onclick="toggleTag(this)">QA</span>
+          <span class="tag-opt tag-ops"    data-tag="ops"    onclick="toggleTag(this)">운영</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">취소</button>
+      <button class="btn-submit" id="submitBtn" onclick="submitTask()">추가하기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const COLS = ['todo', 'inprogress', 'review', 'done'];
+  const TAG_LABELS = { design:'디자인', dev:'개발', plan:'기획', qa:'QA', ops:'운영' };
+  const P_LABEL = { high:'높음', medium:'보통', low:'낮음' };
+  const COL_LABEL = { todo:'할 일', inprogress:'진행 중', review:'검토 중', done:'완료' };
+
+  let tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+  let editId = null;
+  let currentFilter = 'all';
+  let dragId = null;
+
+  // ─── Render ───────────────────────────────────────────────
+  function save() { localStorage.setItem('tasks', JSON.stringify(tasks)); }
+
+  function render() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    COLS.forEach(col => {
+      const list = document.getElementById('list-' + col);
+      const colTasks = tasks.filter(t => {
+        if (t.stage !== col) return false;
+        if (currentFilter !== 'all' && t.priority !== currentFilter) return false;
+        if (q && !t.title.toLowerCase().includes(q) && !t.desc.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      document.getElementById('count-' + col).textContent = tasks.filter(t => t.stage === col).length;
+
+      if (colTasks.length === 0) {
+        list.innerHTML = `<div class="empty-col"><div class="empty-icon">${col==='done'?'✅':col==='review'?'🔍':col==='inprogress'?'⚡':'📝'}</div><div>업무가 없습니다</div></div>`;
+      } else {
+        list.innerHTML = colTasks.map(t => cardHTML(t)).join('');
+      }
+    });
+    updateStats();
+    setupDragListeners();
+  }
+
+  function cardHTML(t) {
+    const today = new Date().toISOString().slice(0, 10);
+    const overdue = t.due && t.due < today && t.stage !== 'done';
+    const dueStr = t.due ? formatDate(t.due) : '';
+    const tagHtml = (t.tags || []).map(tag =>
+      `<span class="tag tag-${tag}">${TAG_LABELS[tag]}</span>`
+    ).join('');
+    return `
+      <div class="card" id="card-${t.id}" draggable="true"
+           ondragstart="dragStart(event,'${t.id}')"
+           ondragend="dragEnd(event)">
+        <div class="card-actions">
+          <div class="card-btn" onclick="openEditModal('${t.id}')" title="수정">✏️</div>
+          <div class="card-btn del" onclick="deleteTask('${t.id}')" title="삭제">🗑</div>
+        </div>
+        ${tagHtml ? `<div class="card-tags">${tagHtml}</div>` : ''}
+        <div class="card-title">${escHtml(t.title)}</div>
+        ${t.desc ? `<div class="card-desc">${escHtml(t.desc)}</div>` : ''}
+        <div class="card-meta">
+          <span class="card-priority p-${t.priority}">${P_LABEL[t.priority]}</span>
+          ${dueStr ? `<span class="card-due${overdue?' overdue':''}">📅 ${dueStr}${overdue?' ⚠':''}` + `</span>` : ''}
+        </div>
+      </div>`;
+  }
+
+  function updateStats() {
+    document.getElementById('totalCount').textContent = tasks.length;
+    document.getElementById('doneCount').textContent = tasks.filter(t => t.stage === 'done').length;
+    const total = tasks.length || 1;
+    COLS.forEach(col => {
+      const ratio = (tasks.filter(t => t.stage === col).length / total * 100).toFixed(0);
+      const fill = document.getElementById('prog-' + col);
+      if (fill && col !== 'done') fill.style.width = ratio + '%';
+    });
+  }
+
+  function formatDate(d) {
+    const [y, m, day] = d.split('-');
+    return `${m}/${day}`;
+  }
+  function escHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  // ─── Drag & Drop ──────────────────────────────────────────
+  function setupDragListeners() {
+    document.querySelectorAll('.card-list').forEach(list => {
+      list.addEventListener('dragover', e => {
+        e.preventDefault();
+        list.classList.add('drag-over');
+      });
+      list.addEventListener('dragleave', () => list.classList.remove('drag-over'));
+      list.addEventListener('drop', e => {
+        e.preventDefault();
+        list.classList.remove('drag-over');
+        const col = list.id.replace('list-', '');
+        if (dragId) {
+          const t = tasks.find(x => x.id === dragId);
+          if (t) { t.stage = col; save(); render(); }
+        }
+      });
+    });
+  }
+
+  function dragStart(e, id) {
+    dragId = id;
+    setTimeout(() => {
+      const el = document.getElementById('card-' + id);
+      if (el) el.classList.add('dragging');
+    }, 0);
+  }
+  function dragEnd(e) {
+    if (dragId) {
+      const el = document.getElementById('card-' + dragId);
+      if (el) el.classList.remove('dragging');
+      dragId = null;
+    }
+  }
+
+  // ─── Modal ────────────────────────────────────────────────
+  function openModal(defaultStage) {
+    editId = null;
+    document.getElementById('modalTitle').textContent = '새 업무 추가';
+    document.getElementById('submitBtn').textContent = '추가하기';
+    document.getElementById('fTitle').value = '';
+    document.getElementById('fDesc').value = '';
+    document.getElementById('fStage').value = defaultStage || 'todo';
+    document.getElementById('fPriority').value = 'medium';
+    document.getElementById('fDue').value = '';
+    document.querySelectorAll('.tag-opt').forEach(el => el.classList.remove('selected'));
+    document.getElementById('overlay').classList.add('open');
+    document.getElementById('fTitle').focus();
+  }
+
+  function openEditModal(id) {
+    const t = tasks.find(x => x.id === id);
+    if (!t) return;
+    editId = id;
+    document.getElementById('modalTitle').textContent = '업무 수정';
+    document.getElementById('submitBtn').textContent = '저장하기';
+    document.getElementById('fTitle').value = t.title;
+    document.getElementById('fDesc').value = t.desc || '';
+    document.getElementById('fStage').value = t.stage;
+    document.getElementById('fPriority').value = t.priority;
+    document.getElementById('fDue').value = t.due || '';
+    document.querySelectorAll('.tag-opt').forEach(el => {
+      el.classList.toggle('selected', (t.tags || []).includes(el.dataset.tag));
+    });
+    document.getElementById('overlay').classList.add('open');
+    document.getElementById('fTitle').focus();
+  }
+
+  function closeModal() {
+    document.getElementById('overlay').classList.remove('open');
+  }
+  function closeModalOutside(e) {
+    if (e.target === document.getElementById('overlay')) closeModal();
+  }
+
+  function toggleTag(el) { el.classList.toggle('selected'); }
+
+  function submitTask() {
+    const title = document.getElementById('fTitle').value.trim();
+    if (!title) { document.getElementById('fTitle').focus(); return; }
+    const tags = [...document.querySelectorAll('.tag-opt.selected')].map(el => el.dataset.tag);
+    const task = {
+      title,
+      desc: document.getElementById('fDesc').value.trim(),
+      stage: document.getElementById('fStage').value,
+      priority: document.getElementById('fPriority').value,
+      due: document.getElementById('fDue').value,
+      tags,
+      id: editId || Date.now().toString(36)
+    };
+    if (editId) {
+      const idx = tasks.findIndex(t => t.id === editId);
+      if (idx !== -1) tasks[idx] = task;
+    } else {
+      tasks.push(task);
+    }
+    save(); closeModal(); render();
+  }
+
+  function deleteTask(id) {
+    tasks = tasks.filter(t => t.id !== id);
+    save(); render();
+  }
+
+  // ─── Filter & Search ──────────────────────────────────────
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentFilter = btn.dataset.filter;
+      render();
+    });
+  });
+  document.getElementById('searchInput').addEventListener('input', render);
+
+  // Keyboard shortcut
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeModal();
+    if ((e.metaKey || e.ctrlKey) && e.key === 'n') { e.preventDefault(); openModal(); }
+  });
+
+  // ─── Seed data ────────────────────────────────────────────
+  if (tasks.length === 0) {
+    const today = new Date();
+    const d = (n) => {
+      const x = new Date(today);
+      x.setDate(x.getDate() + n);
+      return x.toISOString().slice(0, 10);
+    };
+    tasks = [
+      { id:'t1', title:'랜딩 페이지 디자인', desc:'메인 히어로 섹션과 CTA 버튼 디자인', stage:'done', priority:'high', due:d(-3), tags:['design'] },
+      { id:'t2', title:'사용자 인증 API 구현', desc:'JWT 기반 로그인/회원가입 엔드포인트', stage:'inprogress', priority:'high', due:d(2), tags:['dev'] },
+      { id:'t3', title:'데이터베이스 스키마 설계', desc:'사용자, 게시글, 댓글 테이블 관계 정의', stage:'review', priority:'medium', due:d(1), tags:['dev','plan'] },
+      { id:'t4', title:'모바일 반응형 최적화', desc:'320px ~ 1440px 뷰포트 대응', stage:'todo', priority:'medium', due:d(7), tags:['design','dev'] },
+      { id:'t5', title:'결제 기능 QA', desc:'카드/계좌이체 결제 플로우 전체 테스트', stage:'todo', priority:'high', due:d(5), tags:['qa'] },
+      { id:'t6', title:'SEO 메타태그 설정', desc:'og태그, 카노니컬 URL, 사이트맵 생성', stage:'todo', priority:'low', due:d(14), tags:['ops'] },
+      { id:'t7', title:'성능 모니터링 설정', desc:'Sentry, GA4 연동 및 대시보드 구성', stage:'inprogress', priority:'medium', due:d(3), tags:['ops','dev'] },
+      { id:'t8', title:'릴리즈 노트 작성', desc:'v1.0 변경사항 정리 및 사용자 공지', stage:'review', priority:'low', due:d(0), tags:['plan'] },
+    ];
+    save();
+  }
+
+  render();
+</script>
+</body>
+</html>
