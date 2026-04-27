@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <style>/* __CSS__ */</style>
+</head>
+<body>
+  <div class="tabs">
+    <div class="tab active" data-tab="consistency">일관성 체크</div>
+    <div class="tab" data-tab="components">컴포넌트</div>
+    <div class="tab" data-tab="organizer">레이어 정리</div>
+  </div>
+
+  <!-- Tab 1: Consistency -->
+  <div id="consistency" class="panel active">
+    <div class="section">
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btnScanAll">전체 스캔</button>
+      </div>
+    </div>
+
+    <div class="section" id="colorsSection" style="display:none">
+      <div class="section-title">사용된 색상</div>
+      <div class="color-list" id="colorList"></div>
+      <div class="replace-row" id="replaceRow" style="display:none">
+        <input type="color" id="replaceColorPicker" value="#0D99FF">
+        <button class="btn btn-secondary btn-sm" id="btnReplaceColor">선택 색상 교체</button>
+      </div>
+    </div>
+
+    <div class="section" id="similarSection" style="display:none">
+      <div class="section-title">유사 색상 그룹 (통일 추천)</div>
+      <div id="similarList"></div>
+    </div>
+
+    <div class="section" id="fontsSection" style="display:none">
+      <div class="section-title">사용된 폰트</div>
+      <div id="fontList"></div>
+    </div>
+
+    <div class="section" id="spacingsSection" style="display:none">
+      <div class="section-title">간격 분석</div>
+      <div id="spacingList"></div>
+    </div>
+
+    <div class="empty-state" id="consistencyEmpty">
+      선택한 요소 또는 전체 페이지의 색상, 폰트, 간격을 스캔합니다
+    </div>
+  </div>
+
+  <!-- Tab 2: Components -->
+  <div id="components" class="panel">
+    <div class="section">
+      <div class="section-title">컴포넌트 변환</div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btnConvert">선택 → 컴포넌트</button>
+        <button class="btn btn-secondary" id="btnCombine">변형 합치기</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">분석</div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" id="btnAnalyze">사용 현황</button>
+        <button class="btn btn-secondary" id="btnDetached">분리된 인스턴스</button>
+      </div>
+    </div>
+
+    <div class="stat-card" id="compStats" style="display:none">
+      <div class="stat-box">
+        <div class="stat-number" id="statComponents">0</div>
+        <div class="stat-label">컴포넌트</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number" id="statInstances">0</div>
+        <div class="stat-label">인스턴스</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number" id="statUnused">0</div>
+        <div class="stat-label">미사용</div>
+      </div>
+    </div>
+
+    <div class="comp-list" id="compList"></div>
+
+    <div class="empty-state" id="compEmpty">
+      컴포넌트 변환, 변형 관리, 사용 현황을 확인합니다
+    </div>
+  </div>
+
+  <!-- Tab 3: Organizer -->
+  <div id="organizer" class="panel">
+    <div class="section">
+      <div class="section-title">레이어 이름 정리</div>
+      <div class="select-row">
+        <label>네이밍:</label>
+        <select id="namingCase">
+          <option value="kebab">kebab-case</option>
+          <option value="camel">camelCase</option>
+          <option value="snake">snake_case</option>
+          <option value="pascal">PascalCase</option>
+        </select>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btnSmartRename">스마트 리네임</button>
+        <button class="btn btn-secondary" id="btnAutoRename">전체 리네임</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">정리</div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" id="btnFindCleanup">정리 대상 찾기</button>
+      </div>
+    </div>
+
+    <div id="cleanupResults" style="display:none">
+      <div class="cleanup-item" id="hiddenItem">
+        <div class="cleanup-info">숨겨진 레이어 <span class="cleanup-count" id="hiddenCount">0</span>개</div>
+        <button class="btn btn-danger btn-sm" id="btnRemoveHidden">삭제</button>
+      </div>
+      <div class="cleanup-item" id="emptyItem">
+        <div class="cleanup-info">빈 프레임 <span class="cleanup-count" id="emptyCount">0</span>개</div>
+        <button class="btn btn-danger btn-sm" id="btnRemoveEmpty">삭제</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">레이어 정렬</div>
+      <div class="select-row">
+        <label>정렬 기준:</label>
+        <select id="sortBy">
+          <option value="name">이름순</option>
+          <option value="type">타입순</option>
+          <option value="y">위치(Y)순</option>
+          <option value="x">위치(X)순</option>
+        </select>
+        <button class="btn btn-secondary" id="btnSort">정렬</button>
+      </div>
+    </div>
+
+    <div class="rename-list" id="renameResults"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>/* __JS__ */</script>
+</body>
+</html>

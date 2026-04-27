@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <style>* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 12px;
+  color: var(--figma-color-text, #333);
+  background: var(--figma-color-bg, #fff);
+  overflow-x: hidden;
+}
+
+.tabs {
+  display: flex;
+  border-bottom: 1px solid var(--figma-color-border, #e5e5e5);
+  position: sticky;
+  top: 0;
+  background: var(--figma-color-bg, #fff);
+  z-index: 10;
+}
+
+.tab {
+  flex: 1;
+  padding: 10px 6px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  color: var(--figma-color-text-secondary, #999);
+  transition: all 0.15s;
+  user-select: none;
+}
+
+.tab:hover {
+  color: var(--figma-color-text, #333);
+  background: var(--figma-color-bg-hover, #f5f5f5);
+}
+
+.tab.active {
+  color: var(--figma-color-text-brand, #0d99ff);
+  border-bottom-color: var(--figma-color-text-brand, #0d99ff);
+}
+
+.panel {
+  display: none;
+  padding: 12px;
+}
+
+.panel.active {
+  display: block;
+}
+
+.section {
+  margin-bottom: 16px;
+}
+
+.section-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--figma-color-text-secondary, #999);
+  margin-bottom: 8px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+  gap: 4px;
+}
+
+.btn-primary {
+  background: var(--figma-color-bg-brand, #0d99ff);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  opacity: 0.9;
+}
+
+.btn-secondary {
+  background: var(--figma-color-bg-secondary, #f0f0f0);
+  color: var(--figma-color-text, #333);
+}
+
+.btn-secondary:hover {
+  background: var(--figma-color-bg-hover, #e5e5e5);
+}
+
+.btn-danger {
+  background: #f24822;
+  color: #fff;
+}
+
+.btn-danger:hover {
+  opacity: 0.9;
+}
+
+.btn-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.color-list {
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.color-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.color-item:hover {
+  background: var(--figma-color-bg-hover, #f5f5f5);
+}
+
+.color-swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  border: 1px solid var(--figma-color-border, #e5e5e5);
+  flex-shrink: 0;
+}
+
+.color-hex {
+  font-family: "SF Mono", monospace;
+  font-size: 11px;
+  flex: 1;
+}
+
+.color-count {
+  font-size: 10px;
+  color: var(--figma-color-text-secondary, #999);
+  min-width: 24px;
+  text-align: right;
+}
+
+.similar-group {
+  background: var(--figma-color-bg-secondary, #f8f8f8);
+  border-radius: 6px;
+  padding: 8px;
+  margin-bottom: 8px;
+}
+
+.similar-group-label {
+  font-size: 10px;
+  color: var(--figma-color-text-secondary, #999);
+  margin-bottom: 6px;
+}
+
+.similar-colors {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.font-item,
+.spacing-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 0;
+  font-size: 11px;
+}
+
+.font-detail {
+  font-family: "SF Mono", monospace;
+  color: var(--figma-color-text, #333);
+}
+
+.stat-card {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.stat-box {
+  flex: 1;
+  background: var(--figma-color-bg-secondary, #f5f5f5);
+  border-radius: 8px;
+  padding: 12px;
+  text-align: center;
+}
+
+.stat-number {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--figma-color-text-brand, #0d99ff);
+}
+
+.stat-label {
+  font-size: 10px;
+  color: var(--figma-color-text-secondary, #999);
+  margin-top: 2px;
+}
+
+.comp-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--figma-color-border, #f0f0f0);
+  cursor: pointer;
+}
+
+.comp-item:hover {
+  background: var(--figma-color-bg-hover, #f5f5f5);
+}
+
+.comp-name {
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.comp-count {
+  font-size: 10px;
+  color: var(--figma-color-text-secondary, #999);
+}
+
+.select-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.select-row label {
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+select {
+  padding: 4px 8px;
+  border: 1px solid var(--figma-color-border, #ddd);
+  border-radius: 4px;
+  font-size: 11px;
+  background: var(--figma-color-bg, #fff);
+  color: var(--figma-color-text, #333);
+}
+
+.cleanup-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px;
+  background: var(--figma-color-bg-secondary, #f5f5f5);
+  border-radius: 6px;
+  margin-bottom: 6px;
+}
+
+.cleanup-info {
+  font-size: 11px;
+}
+
+.cleanup-count {
+  font-weight: 600;
+  color: var(--figma-color-text-brand, #0d99ff);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 24px 12px;
+  color: var(--figma-color-text-secondary, #999);
+  font-size: 11px;
+}
+
+.replace-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.replace-row input[type="color"] {
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.toast {
+  position: fixed;
+  bottom: 12px;
+  left: 12px;
+  right: 12px;
+  background: #333;
+  color: #fff;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 11px;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: all 0.2s;
+  pointer-events: none;
+  z-index: 100;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.rename-list {
+  max-height: 160px;
+  overflow-y: auto;
+}
+
+.rename-item {
+  display: flex;
+  gap: 4px;
+  font-size: 10px;
+  padding: 2px 0;
+  font-family: "SF Mono", monospace;
+}
+
+.rename-old {
+  color: #f24822;
+  text-decoration: line-through;
+}
+
+.rename-new {
+  color: #14ae5c;
+}
+
+.comp-list {
+  max-height: 200px;
+  overflow-y: auto;
+}
+</style>
+</head>
+<body>
+  <div class="tabs">
+    <div class="tab active" data-tab="consistency">일관성 체크</div>
+    <div class="tab" data-tab="components">컴포넌트</div>
+    <div class="tab" data-tab="organizer">레이어 정리</div>
+  </div>
+
+  <!-- Tab 1: Consistency -->
+  <div id="consistency" class="panel active">
+    <div class="section">
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btnScanAll">전체 스캔</button>
+      </div>
+    </div>
+
+    <div class="section" id="colorsSection" style="display:none">
+      <div class="section-title">사용된 색상</div>
+      <div class="color-list" id="colorList"></div>
+      <div class="replace-row" id="replaceRow" style="display:none">
+        <input type="color" id="replaceColorPicker" value="#0D99FF">
+        <button class="btn btn-secondary btn-sm" id="btnReplaceColor">선택 색상 교체</button>
+      </div>
+    </div>
+
+    <div class="section" id="similarSection" style="display:none">
+      <div class="section-title">유사 색상 그룹 (통일 추천)</div>
+      <div id="similarList"></div>
+    </div>
+
+    <div class="section" id="fontsSection" style="display:none">
+      <div class="section-title">사용된 폰트</div>
+      <div id="fontList"></div>
+    </div>
+
+    <div class="section" id="spacingsSection" style="display:none">
+      <div class="section-title">간격 분석</div>
+      <div id="spacingList"></div>
+    </div>
+
+    <div class="empty-state" id="consistencyEmpty">
+      선택한 요소 또는 전체 페이지의 색상, 폰트, 간격을 스캔합니다
+    </div>
+  </div>
+
+  <!-- Tab 2: Components -->
+  <div id="components" class="panel">
+    <div class="section">
+      <div class="section-title">컴포넌트 변환</div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btnConvert">선택 → 컴포넌트</button>
+        <button class="btn btn-secondary" id="btnCombine">변형 합치기</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">분석</div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" id="btnAnalyze">사용 현황</button>
+        <button class="btn btn-secondary" id="btnDetached">분리된 인스턴스</button>
+      </div>
+    </div>
+
+    <div class="stat-card" id="compStats" style="display:none">
+      <div class="stat-box">
+        <div class="stat-number" id="statComponents">0</div>
+        <div class="stat-label">컴포넌트</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number" id="statInstances">0</div>
+        <div class="stat-label">인스턴스</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number" id="statUnused">0</div>
+        <div class="stat-label">미사용</div>
+      </div>
+    </div>
+
+    <div class="comp-list" id="compList"></div>
+
+    <div class="empty-state" id="compEmpty">
+      컴포넌트 변환, 변형 관리, 사용 현황을 확인합니다
+    </div>
+  </div>
+
+  <!-- Tab 3: Organizer -->
+  <div id="organizer" class="panel">
+    <div class="section">
+      <div class="section-title">레이어 이름 정리</div>
+      <div class="select-row">
+        <label>네이밍:</label>
+        <select id="namingCase">
+          <option value="kebab">kebab-case</option>
+          <option value="camel">camelCase</option>
+          <option value="snake">snake_case</option>
+          <option value="pascal">PascalCase</option>
+        </select>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btnSmartRename">스마트 리네임</button>
+        <button class="btn btn-secondary" id="btnAutoRename">전체 리네임</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">정리</div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" id="btnFindCleanup">정리 대상 찾기</button>
+      </div>
+    </div>
+
+    <div id="cleanupResults" style="display:none">
+      <div class="cleanup-item" id="hiddenItem">
+        <div class="cleanup-info">숨겨진 레이어 <span class="cleanup-count" id="hiddenCount">0</span>개</div>
+        <button class="btn btn-danger btn-sm" id="btnRemoveHidden">삭제</button>
+      </div>
+      <div class="cleanup-item" id="emptyItem">
+        <div class="cleanup-info">빈 프레임 <span class="cleanup-count" id="emptyCount">0</span>개</div>
+        <button class="btn btn-danger btn-sm" id="btnRemoveEmpty">삭제</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">레이어 정렬</div>
+      <div class="select-row">
+        <label>정렬 기준:</label>
+        <select id="sortBy">
+          <option value="name">이름순</option>
+          <option value="type">타입순</option>
+          <option value="y">위치(Y)순</option>
+          <option value="x">위치(X)순</option>
+        </select>
+        <button class="btn btn-secondary" id="btnSort">정렬</button>
+      </div>
+    </div>
+
+    <div class="rename-list" id="renameResults"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>"use strict";
+(() => {
+  // src/ui.ts
+  var $ = (sel) => document.querySelector(sel);
+  var $ = (sel) => document.querySelectorAll(sel);
+  var selectedColorHex = null;
+  var hiddenNodeIds = [];
+  var emptyNodeIds = [];
+  $(".tab").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      $(".tab").forEach((t) => t.classList.remove("active"));
+      $(".panel").forEach((p) => p.classList.remove("active"));
+      tab.classList.add("active");
+      const panelId = tab.dataset.tab;
+      $(`#${panelId}`).classList.add("active");
+    });
+  });
+  function post(type, payload) {
+    parent.postMessage({ pluginMessage: { type, payload } }, "*");
+  }
+  function showToast(msg) {
+    const toast = $("#toast");
+    toast.textContent = msg;
+    toast.classList.add("show");
+    setTimeout(() => toast.classList.remove("show"), 2e3);
+  }
+  $("#btnScanAll").addEventListener("click", () => {
+    post("scan-consistency");
+  });
+  function renderColors(colors) {
+    const list = $("#colorList");
+    list.innerHTML = "";
+    if (colors.length === 0)
+      return;
+    $("#colorsSection").style.display = "";
+    $("#consistencyEmpty").style.display = "none";
+    colors.slice(0, 50).forEach((c) => {
+      const item = document.createElement("div");
+      item.className = "color-item";
+      item.innerHTML = `
+      <div class="color-swatch" style="background:${c.hex}"></div>
+      <span class="color-hex">${c.hex}</span>
+      <span class="color-count">${c.count}</span>
+    `;
+      item.addEventListener("click", () => {
+        $(".color-item").forEach((el) => el.style.outline = "");
+        item.style.outline = "2px solid var(--figma-color-text-brand, #0d99ff)";
+        selectedColorHex = c.hex;
+        $("#replaceRow").style.display = "flex";
+        post("select-nodes", { nodeIds: c.nodeIds.slice(0, 20) });
+      });
+      list.appendChild(item);
+    });
+  }
+  function renderSimilarGroups(groups) {
+    const container = $("#similarList");
+    container.innerHTML = "";
+    if (groups.length === 0) {
+      $("#similarSection").style.display = "none";
+      return;
+    }
+    $("#similarSection").style.display = "";
+    groups.forEach((group, i) => {
+      const div = document.createElement("div");
+      div.className = "similar-group";
+      div.innerHTML = `
+      <div class="similar-group-label">\uADF8\uB8F9 ${i + 1} \u2014 \uD1B5\uC77C \uCD94\uCC9C</div>
+      <div class="similar-colors">
+        ${group.map(
+        (c) => `<div class="color-swatch" style="background:${c.hex}" title="${c.hex} (${c.count})"></div>`
+      ).join("")}
+      </div>
+    `;
+      container.appendChild(div);
+    });
+  }
+  function renderFonts(fonts) {
+    const container = $("#fontList");
+    container.innerHTML = "";
+    if (fonts.length === 0)
+      return;
+    $("#fontsSection").style.display = "";
+    fonts.slice(0, 30).forEach((f) => {
+      const item = document.createElement("div");
+      item.className = "font-item";
+      item.innerHTML = `
+      <span class="font-detail">${f.family} ${f.style} / ${f.size}px</span>
+      <span class="color-count">${f.count}</span>
+    `;
+      container.appendChild(item);
+    });
+  }
+  function renderSpacings(spacings) {
+    const container = $("#spacingList");
+    container.innerHTML = "";
+    if (spacings.length === 0)
+      return;
+    $("#spacingsSection").style.display = "";
+    spacings.slice(0, 20).forEach((s) => {
+      const item = document.createElement("div");
+      item.className = "spacing-item";
+      item.innerHTML = `
+      <span class="font-detail">${s.type}: ${s.value}px</span>
+      <span class="color-count">${s.count}</span>
+    `;
+      container.appendChild(item);
+    });
+  }
+  $("#btnReplaceColor").addEventListener("click", () => {
+    if (!selectedColorHex)
+      return;
+    const picker = $("#replaceColorPicker");
+    const newHex = picker.value.toUpperCase();
+    post("replace-color", { oldHex: selectedColorHex, newHex });
+  });
+  $("#btnConvert").addEventListener("click", () => post("convert-to-components"));
+  $("#btnCombine").addEventListener("click", () => post("combine-variants"));
+  $("#btnAnalyze").addEventListener("click", () => post("analyze-components"));
+  $("#btnDetached").addEventListener("click", () => post("find-detached"));
+  function renderComponentReport(report) {
+    $("#compEmpty").style.display = "none";
+    $("#compStats").style.display = "flex";
+    $("#statComponents").textContent = report.totalComponents;
+    $("#statInstances").textContent = report.totalInstances;
+    $("#statUnused").textContent = report.unused.length;
+    const list = $("#compList");
+    list.innerHTML = "";
+    const items = report.stats.slice(0, 50);
+    items.forEach((s) => {
+      const item = document.createElement("div");
+      item.className = "comp-item";
+      const unused = s.instanceCount === 0 ? ' style="color:#f24822"' : "";
+      item.innerHTML = `
+      <span class="comp-name"${unused}>${s.name}</span>
+      <span class="comp-count">${s.instanceCount}\uD68C \uC0AC\uC6A9</span>
+    `;
+      item.addEventListener("click", () => {
+        post("select-nodes", { nodeIds: [s.id] });
+      });
+      list.appendChild(item);
+    });
+  }
+  $("#btnSmartRename").addEventListener("click", () => {
+    const casing = $("#namingCase").value;
+    post("smart-rename", { casing });
+  });
+  $("#btnAutoRename").addEventListener("click", () => {
+    const casing = $("#namingCase").value;
+    post("auto-rename", { casing, usePrefix: true });
+  });
+  $("#btnFindCleanup").addEventListener("click", () => post("find-cleanup"));
+  $("#btnRemoveHidden").addEventListener("click", () => {
+    if (hiddenNodeIds.length === 0)
+      return;
+    post("remove-nodes", { nodeIds: hiddenNodeIds });
+  });
+  $("#btnRemoveEmpty").addEventListener("click", () => {
+    if (emptyNodeIds.length === 0)
+      return;
+    post("remove-nodes", { nodeIds: emptyNodeIds });
+  });
+  $("#btnSort").addEventListener("click", () => {
+    const sortBy = $("#sortBy").value;
+    post("sort-children", { sortBy });
+  });
+  function renderRenameResults(details) {
+    const container = $("#renameResults");
+    container.innerHTML = "";
+    details.slice(0, 50).forEach((d) => {
+      const item = document.createElement("div");
+      item.className = "rename-item";
+      item.innerHTML = `<span class="rename-old">${d.old}</span> \u2192 <span class="rename-new">${d.new}</span>`;
+      container.appendChild(item);
+    });
+  }
+  window.onmessage = (event) => {
+    const msg = event.data.pluginMessage;
+    if (!msg)
+      return;
+    switch (msg.type) {
+      case "consistency-report": {
+        const p = msg.payload;
+        renderColors(p.colors);
+        renderSimilarGroups(p.similarGroups);
+        renderFonts(p.fonts);
+        renderSpacings(p.spacings);
+        showToast(`\uC0C9\uC0C1 ${p.colors.length}\uAC1C, \uD3F0\uD2B8 ${p.fonts.length}\uAC1C \uBC1C\uACAC`);
+        break;
+      }
+      case "replace-color-done":
+        showToast(`${msg.payload.count}\uAC1C \uAD50\uCCB4 \uC644\uB8CC`);
+        post("scan-consistency");
+        break;
+      case "convert-done":
+        showToast(`${msg.payload.converted}\uAC1C \uBCC0\uD658 \uC644\uB8CC`);
+        break;
+      case "combine-done":
+        if (msg.payload.success)
+          showToast(`"${msg.payload.name}" \uBCC0\uD615 \uC138\uD2B8 \uC0DD\uC131`);
+        else
+          showToast("2\uAC1C \uC774\uC0C1 \uCEF4\uD3EC\uB10C\uD2B8\uB97C \uC120\uD0DD\uD558\uC138\uC694");
+        break;
+      case "component-report":
+        renderComponentReport(msg.payload);
+        showToast("\uCEF4\uD3EC\uB10C\uD2B8 \uBD84\uC11D \uC644\uB8CC");
+        break;
+      case "detached-result":
+        showToast(`\uBD84\uB9AC\uB41C \uC778\uC2A4\uD134\uC2A4 ${msg.payload.count}\uAC1C \uBC1C\uACAC`);
+        if (msg.payload.count > 0) {
+          post("select-nodes", { nodeIds: msg.payload.nodeIds });
+        }
+        break;
+      case "rename-done":
+        renderRenameResults(msg.payload.details);
+        showToast(`${msg.payload.renamed}\uAC1C \uC774\uB984 \uBCC0\uACBD`);
+        break;
+      case "cleanup-targets": {
+        const p = msg.payload;
+        hiddenNodeIds = p.hiddenLayers.nodeIds;
+        emptyNodeIds = p.emptyFrames.nodeIds;
+        $("#cleanupResults").style.display = "";
+        $("#hiddenCount").textContent = String(p.hiddenLayers.count);
+        $("#emptyCount").textContent = String(p.emptyFrames.count);
+        showToast(`\uC228\uACA8\uC9C4 ${p.hiddenLayers.count}\uAC1C, \uBE48 \uD504\uB808\uC784 ${p.emptyFrames.count}\uAC1C`);
+        break;
+      }
+      case "remove-done":
+        showToast(`${msg.payload.count}\uAC1C \uC0AD\uC81C \uC644\uB8CC`);
+        post("find-cleanup");
+        break;
+      case "sort-done":
+        showToast(`${msg.payload.count}\uAC1C \uB808\uC774\uC5B4 \uC815\uB82C \uC644\uB8CC`);
+        break;
+    }
+  };
+})();
+</script>
+</body>
+</html>

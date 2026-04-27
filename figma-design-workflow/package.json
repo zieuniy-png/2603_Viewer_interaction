@@ -1,0 +1,15 @@
+{
+  "name": "figma-design-workflow",
+  "version": "1.0.0",
+  "description": "Figma plugin for design system consistency, component management, and layer organization",
+  "scripts": {
+    "build": "node esbuild.config.mjs",
+    "watch": "node esbuild.config.mjs --watch",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@figma/plugin-typings": "^1.100.0",
+    "esbuild": "^0.20.0",
+    "typescript": "^5.4.0"
+  }
+}
